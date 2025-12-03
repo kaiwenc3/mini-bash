@@ -1,13 +1,35 @@
-#ifndef _SHELL_H_
-#define _SHELL_H_
+#ifndef SHELL_H
+#define SHELL_H
 
+#include <stddef.h>
 #include <stdbool.h>
- 
-// Represents the state of the shell 
+#include "job.h"
+
+
+extern const int MAX_LINE;     
+extern const int MAX_JOBS;     
+extern const int MAX_HISTORY;  
+
 typedef struct msh {
-    /** TODO: IMPLEMENT **/ 
-}msh_t;
+    int max_jobs;
+    int max_line;
+    int max_history;
+    job_t *jobs;
 
-extern msh_t *shell; 
+} msh_t;
 
-#endif 
+
+msh_t *alloc_shell(int max_jobs, int max_line, int max_history);
+
+
+char *parse_tok(char *line, int *job_type);
+
+
+char **separate_args(char *line, int *argc, bool *is_builtin);
+
+
+int evaluate(msh_t *shell, char *line);
+
+void exit_shell(msh_t *shell);
+
+#endif
