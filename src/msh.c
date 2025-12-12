@@ -72,7 +72,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    msh_t *shell = alloc_shell(max_j, max_l, max_s);
+    shell = alloc_shell(max_j, max_l, max_s);
     if (shell == NULL) {
         fprintf(stderr, "failed to allocate shell\n");
         return 1;
@@ -89,7 +89,10 @@ int main(int argc, char **argv)
         ssize_t nread = getline(&line, &len, stdin);
 
         if (nread == -1) {
-            
+            // EOF reached - wait for background jobs before exiting
+            while (has_background_jobs()) {
+                usleep(100000);  // Sleep 100ms for faster response
+            }
             free(line);
             exit_shell(shell);
             return 0;
@@ -105,6 +108,10 @@ int main(int argc, char **argv)
         }
 
         if (evaluate(shell, line)) {
+            // Wait for all background jobs to complete before exiting
+            while (has_background_jobs()) {
+                usleep(100000);  
+            }
             free(line);
             exit_shell(shell);
             return 0;

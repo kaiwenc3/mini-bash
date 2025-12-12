@@ -15,8 +15,13 @@ typedef struct msh {
     int max_line;
     int max_history;
     job_t *jobs;
+    char **history;       // History array
+    int history_head;     // Current insertion point (next slot)
+    int history_count;    // Total commands entered so far
 
 } msh_t;
+
+extern msh_t *shell;
 
 
 msh_t *alloc_shell(int max_jobs, int max_line, int max_history);
@@ -31,5 +36,7 @@ char **separate_args(char *line, int *argc, bool *is_builtin);
 int evaluate(msh_t *shell, char *line);
 
 void exit_shell(msh_t *shell);
+
+bool has_background_jobs();
 
 #endif
